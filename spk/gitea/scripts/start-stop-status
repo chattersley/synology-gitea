@@ -1,0 +1,85 @@
+#!/bin/sh
+# shellcheck shell=sh
+set -u
+
+# shellcheck source=service-vars
+. "$(dirname "$0")/service-vars"
+
+STOP_TIMEOUT=30
+
+is_running() {
+    [ -f "${GITEA_PID}" ] && kill -0 "$(cat "${GITEA_PID}")" 2>/dev/null
+}
+
+wait_volume() {
+    n=0
+    while [ $n -lt 30 ] && [ ! -d "${SHARE_PATH}" ]; do
+        sleep 1
+        n=$((n + 1))
+    done
+}
+
+start_daemon() {
+    wait_volume
+    [ -d "${WORK_PATH}/log" ] || mkdir -p "${WORK_PATH}/log"
+
+    su -s /bin/sh - "${USER}" -c "
+        export GITEA_WORK_DIR='${WORK_PATH}'
+        export GITEA_CUSTOM='${WORK_PATH}/custom'
+        nohup '${GITEA_BIN}' web \
+            --config '${GITEA_CONF}' \
+            --pid '${GITEA_PID}' \
+            >> '${GITEA_LOG}' 2>&1 &
+    "
+
+    n=0
+    while [ $n -lt 10 ]; do
+        is_running && return 0
+        sleep 1
+        n=$((n + 1))
+    done
+    return 1
+}
+
+stop_daemon() {
+    is_running || return 0
+    pid=$(cat "${GITEA_PID}")
+    kill "${pid}" 2>/dev/null
+
+    n=0
+    while [ $n -lt ${STOP_TIMEOUT} ] && kill -0 "${pid}" 2>/dev/null; do
+        sleep 1
+        n=$((n + 1))
+    done
+
+    if kill -0 "${pid}" 2>/dev/null; then
+        kill -9 "${pid}" 2>/dev/null
+    fi
+    rm -f "${GITEA_PID}"
+}
+
+case "$1" in
+    start)
+        if is_running; then
+            exit 0
+        fi
+        start_daemon
+        ;;
+    stop)
+        stop_daemon
+        ;;
+    status)
+        is_running && exit 0 || exit 1
+        ;;
+    log)
+        echo "${GITEA_LOG}"
+        ;;
+    killall)
+        pkill -u "${USER}" -f "${GITEA_BIN}" 2>/dev/null
+        rm -f "${GITEA_PID}"
+        ;;
+    *)
+        echo "usage: $0 {start|stop|status|log|killall}"
+        exit 1
+        ;;
+esac

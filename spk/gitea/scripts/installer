@@ -1,0 +1,111 @@
+#!/bin/sh
+# shellcheck shell=sh
+set -u
+
+# shellcheck source=service-vars
+. "$(dirname "$0")/service-vars"
+
+gen_secret() {
+    head -c 32 /dev/urandom | base64 | tr -d '\n='
+}
+
+gen_jwt() {
+    head -c 32 /dev/urandom | base64 | tr -d '\n=' | tr '+/' '-_'
+}
+
+port_in_use() {
+    netstat -tln 2>/dev/null | awk '{print $4}' | grep -q ":$1\$"
+}
+
+render_config() {
+    src="$1"
+    dest="$2"
+    sed \
+        -e "s|@@RUN_USER@@|${USER}|g" \
+        -e "s|@@WORK_PATH@@|${WORK_PATH}|g" \
+        -e "s|@@DOMAIN@@|${wizard_domain:-localhost}|g" \
+        -e "s|@@HTTP_PORT@@|${wizard_http_port:-3000}|g" \
+        -e "s|@@SSH_PORT@@|${wizard_ssh_port:-222}|g" \
+        -e "s|@@DB_TYPE@@|${wizard_db_type:-sqlite3}|g" \
+        -e "s|@@DB_HOST@@|${wizard_db_host:-127.0.0.1:3306}|g" \
+        -e "s|@@DB_NAME@@|${wizard_db_name:-gitea}|g" \
+        -e "s|@@DB_USER@@|${wizard_db_user:-gitea}|g" \
+        -e "s|@@DB_PASSWD@@|${wizard_db_passwd:-}|g" \
+        -e "s|@@SECRET_KEY@@|$(gen_secret)|g" \
+        -e "s|@@INTERNAL_TOKEN@@|$(gen_secret)|g" \
+        -e "s|@@JWT_SECRET@@|$(gen_jwt)|g" \
+        "${src}" > "${dest}"
+}
+
+preinst() {
+    port="${wizard_http_port:-3000}"
+    if port_in_use "${port}"; then
+        echo "Port ${port} already in use. Choose another in the wizard." >&2
+        exit 1
+    fi
+
+    if [ "${wizard_db_type:-sqlite3}" = "mysql" ]; then
+        if ! /usr/syno/bin/synopkg list 2>/dev/null | grep -q MariaDB10; then
+            echo "MariaDB 10 package required for MySQL mode. Install it first." >&2
+            exit 1
+        fi
+    fi
+    exit 0
+}
+
+postinst() {
+    mkdir -p "${WORK_PATH}/custom/conf" \
+             "${WORK_PATH}/data" \
+             "${WORK_PATH}/log" \
+             "${WORK_PATH}/repositories"
+
+    if [ ! -f "${GITEA_CONF}" ]; then
+        render_config "${SYNOPKG_PKGDEST}/app.ini.default" "${GITEA_CONF}"
+        chmod 640 "${GITEA_CONF}"
+    fi
+
+    install -m 644 "${SYNOPKG_PKGDEST}/app.ini.default" "${WORK_PATH}/custom/conf/app.ini.dist"
+
+    chown -R "${USER}:${GROUP}" "${WORK_PATH}"
+    chmod 750 "${WORK_PATH}"
+
+    exit 0
+}
+
+preuninst() {
+    exit 0
+}
+
+postuninst() {
+    # Never delete data dir. User must remove manually if desired.
+    exit 0
+}
+
+preupgrade() {
+    if [ -f "${GITEA_CONF}" ]; then
+        cp -p "${GITEA_CONF}" "${SYNOPKG_TEMP_LOGFILE%/*}/app.ini.bak" 2>/dev/null || true
+    fi
+    exit 0
+}
+
+postupgrade() {
+    backup="${SYNOPKG_TEMP_LOGFILE%/*}/app.ini.bak"
+    if [ -f "${backup}" ] && [ ! -f "${GITEA_CONF}" ]; then
+        mkdir -p "${WORK_PATH}/custom/conf"
+        cp -p "${backup}" "${GITEA_CONF}"
+    fi
+
+    install -m 644 "${SYNOPKG_PKGDEST}/app.ini.default" "${WORK_PATH}/custom/conf/app.ini.dist"
+    chown -R "${USER}:${GROUP}" "${WORK_PATH}"
+    exit 0
+}
+
+case "$(basename "$0")" in
+    preinst)     preinst ;;
+    postinst)    postinst ;;
+    preuninst)   preuninst ;;
+    postuninst)  postuninst ;;
+    preupgrade)  preupgrade ;;
+    postupgrade) postupgrade ;;
+    *) echo "unknown lifecycle: $0" >&2; exit 1 ;;
+esac

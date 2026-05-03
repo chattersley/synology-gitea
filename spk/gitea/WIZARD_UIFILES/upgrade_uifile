@@ -1,0 +1,20 @@
+[
+  {
+    "step_title": "Upgrade Gitea",
+    "items": [
+      {
+        "type": "singleselect",
+        "desc": "Your existing app.ini in custom/conf/ will be preserved. The latest defaults are written to app.ini.dist for reference. Continue?",
+        "subitems": [
+          {
+            "key": "wizard_upgrade_ack",
+            "defaultValue": true,
+            "displayField": "display",
+            "valueField": "value",
+            "itemList": [{ "display": "Yes, proceed", "value": true }]
+          }
+        ]
+      }
+    ]
+  }
+]

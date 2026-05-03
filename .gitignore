@@ -1,0 +1,6 @@
+spksrc/distrib/
+spksrc/packages/
+spksrc/spk/*/work-*
+*.spk
+*.spk.sig
+.DS_Store

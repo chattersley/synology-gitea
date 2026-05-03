@@ -1,0 +1,13 @@
+{
+  "data-share": {
+    "shares": [
+      {
+        "name": "gitea",
+        "permission": {
+          "ro": [],
+          "rw": ["gitea"]
+        }
+      }
+    ]
+  }
+}
