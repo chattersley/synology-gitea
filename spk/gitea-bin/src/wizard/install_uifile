@@ -1,0 +1,34 @@
+[
+  {
+    "step_title": "Gitea configuration",
+    "items": [
+      {
+        "type": "textfield",
+        "desc": "Shared folder for Gitea repositories, LFS, database, and logs. Created on the package's install volume if it doesn't exist.",
+        "subitems": [
+          {
+            "key": "wizard_shared_folder_name",
+            "desc": "Shared Folder",
+            "defaultValue": "gitea-share",
+            "validator": {
+              "allowBlank": false,
+              "regex": {
+                "expr": "/^[\\w _-]+$/",
+                "errorText": "Subdirectories not supported."
+              }
+            }
+          }
+        ]
+      },
+      {
+        "desc": "To install on a different volume, create the shared folder in DSM Control Panel first, then enter its name above."
+      },
+      {
+        "desc": ""
+      },
+      {
+        "desc": "Service runs as <b>'sc-gitea-bin'</b>. Complete admin user setup via the Gitea web UI on first run."
+      }
+    ]
+  }
+]

@@ -1,3 +1,0 @@
-# shellcheck shell=sh
-# spksrc sources this. Re-export pkg vars for service scripts.
-. "${SYNOPKG_PKGDEST}/scripts/service-vars"

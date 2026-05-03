@@ -1,27 +1,42 @@
-SPK := gitea
+SPK := gitea-bin
 SPKSRC := spksrc
+
+# spksrc recipes assume bash semantics (process substitution, etc.).
+# On Debian/WSL /bin/sh is dash and breaks at INFO generation.
+SHELL := /bin/bash
+export SHELL
+
+# Prepend tools/ so the Pillow-based `convert` shim is used when ImageMagick
+# is not installed. Harmless if real `convert` exists later in PATH.
+export PATH := $(CURDIR)/tools:$(PATH)
 
 ARCHES_X64 := x64
 ARCHES_ARM64 := aarch64 armv8
 ARCHES_ARM := armv7
 ALL_ARCHES := $(ARCHES_X64) $(ARCHES_ARM64) $(ARCHES_ARM)
 
-.PHONY: all clean shellcheck $(ALL_ARCHES)
+DSM_VER := 7.1
+
+.PHONY: all clean shellcheck link submodule $(ALL_ARCHES)
 
 all: $(ALL_ARCHES)
 
 $(ALL_ARCHES): submodule link
-	$(MAKE) -C $(SPKSRC)/spk/$(SPK) arch-$@-7.1
+	$(MAKE) -C $(SPKSRC)/spk/$(SPK) SHELL=/bin/bash arch-$@-$(DSM_VER)
 
 submodule:
 	@test -f $(SPKSRC)/Makefile || (echo "spksrc submodule missing. run: git submodule update --init --recursive" && exit 1)
 
-# Link our out-of-tree package into spksrc/spk/ so spksrc finds it
+# Stage out-of-tree package into spksrc/spk/ so spksrc finds it.
+# Copy (not symlink): make's `..` resolution follows real path through symlinks
+# and breaks spksrc include paths.
 link:
-	@test -L $(SPKSRC)/spk/$(SPK) || ln -s ../../spk/$(SPK) $(SPKSRC)/spk/$(SPK)
+	@rm -rf $(SPKSRC)/spk/$(SPK)
+	@cp -rL spk/$(SPK) $(SPKSRC)/spk/$(SPK)
 
 shellcheck:
-	shellcheck spk/$(SPK)/scripts/*
+	shellcheck -x spk/$(SPK)/src/service-setup.sh tools/sponge
 
 clean:
-	$(MAKE) -C $(SPKSRC)/spk/$(SPK) clean
+	-$(MAKE) -C $(SPKSRC)/spk/$(SPK) clean 2>/dev/null
+	rm -rf $(SPKSRC)/spk/$(SPK)

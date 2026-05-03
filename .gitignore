@@ -1,6 +1,8 @@
 spksrc/distrib/
 spksrc/packages/
 spksrc/spk/*/work-*
+spksrc/spk/gitea-bin/
 *.spk
 *.spk.sig
 .DS_Store
+.claude/

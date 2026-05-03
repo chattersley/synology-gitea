@@ -1,0 +1,10 @@
+[
+  {
+    "step_title": "Upgrade Gitea",
+    "items": [
+      {
+        "desc": "Existing config (conf.ini), repositories, and database are preserved. Gitea will run schema migrations on first start."
+      }
+    ]
+  }
+]

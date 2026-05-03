@@ -2,7 +2,7 @@
 
 | Slug | Status | Version | Description |
 |------|--------|---------|-------------|
-| [spk-mvp](spk-mvp.md) | proposed | — | Native DSM 7 SPK package fetching upstream Gitea binaries |
+| [spk-mvp](spk-mvp.md) | in-progress | — | `gitea-bin` SPK fetching upstream Gitea binaries (distinct from SynoCommunity's source-built `gitea`) |
 
 ## Status flow
 
