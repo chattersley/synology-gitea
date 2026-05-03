@@ -6,7 +6,7 @@ SPKSRC := spksrc
 export PATH := $(CURDIR)/tools:$(PATH)
 
 ARCHES_X64 := x64
-ARCHES_ARM64 := aarch64 armv8
+ARCHES_ARM64 := aarch64
 ARCHES_ARM := armv7
 ALL_ARCHES := $(ARCHES_X64) $(ARCHES_ARM64) $(ARCHES_ARM)
 

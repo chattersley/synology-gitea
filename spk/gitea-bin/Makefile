@@ -21,7 +21,7 @@ HOMEPAGE = https://gitea.io
 LICENSE  = MIT
 HELPURL  = https://docs.gitea.com
 
-SUPPORTED_ARCHS = x64 aarch64 armv8 armv7
+SUPPORTED_ARCHS = x64 aarch64 armv7
 
 STARTABLE          = yes
 SERVICE_USER       = auto

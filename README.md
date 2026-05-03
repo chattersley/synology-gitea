@@ -52,7 +52,7 @@ DSM 7 → Package Center → Manual Install → upload `.spk`. First-run wizard 
 | Arch | Synology models | Gitea asset |
 |------|-----------------|-------------|
 | x64 | DS+ / DS-play (Intel) | `linux-amd64` |
-| aarch64, armv8 | DS220+, DS920+, RT6600ax | `linux-arm64` |
+| aarch64 | DS220+, DS920+, RT6600ax | `linux-arm64` |
 | armv7 | older DS-j | `linux-arm-6` |
 
 ## Why not just use SynoCommunity's `gitea`?
