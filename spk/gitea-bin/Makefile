@@ -1,3 +1,9 @@
+# spksrc recipes use bash-only syntax (process substitution).
+# /bin/sh is dash on Debian/WSL. Set SHELL here only — exporting or
+# passing on cmdline causes inner makes to receive "/bin/bash -e" as
+# the SHELL token (env + cmdline + .SHELLFLAGS collision).
+SHELL := /bin/bash
+
 SPK_NAME = gitea-bin
 SPK_VERS = 1.22.3
 SPK_REV = 1
@@ -8,7 +14,7 @@ SPK_DEPENDS = "git>=2"
 
 MAINTAINER = chattersley
 DESCRIPTION = Gitea is a community managed lightweight code hosting solution. This package ships the official upstream prebuilt binary (no compilation required).
-DISPLAY_NAME = Gitea (Binary)
+DISPLAY_NAME = Gitea Binary
 CHANGELOG = "Initial release. Upstream Gitea $(SPK_VERS) prebuilt binary."
 
 HOMEPAGE = https://gitea.io
