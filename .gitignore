@@ -6,3 +6,4 @@ spksrc/spk/gitea-bin/
 *.spk.sig
 .DS_Store
 .claude/
+.venv/

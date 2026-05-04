@@ -10,7 +10,10 @@ SPK_REV = 1
 SPK_ICON = src/gitea.png
 
 DEPENDS =
-SPK_DEPENDS = "git>=2"
+# No SPK_DEPENDS: "git>=2" refers to SynoCommunity git, but Synology's
+# official Git Server package (id "Git") satisfies the runtime requirement.
+# service-setup.sh extends PATH to find git from either source.
+SPK_DEPENDS =
 
 MAINTAINER = chattersley
 DESCRIPTION = Gitea is a community managed lightweight code hosting solution. This package ships the official upstream prebuilt binary (no compilation required).

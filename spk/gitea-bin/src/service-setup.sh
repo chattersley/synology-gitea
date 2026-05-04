@@ -3,7 +3,7 @@
 # generated start-stop-status, plus optional service_* hooks.
 GITEA="${SYNOPKG_PKGDEST}/bin/gitea"
 CFG_FILE="${SYNOPKG_PKGVAR}/conf.ini"
-PATH="/var/packages/git/target/bin:${PATH}"
+PATH="/var/packages/git/target/bin:/var/packages/Git/target/bin:/usr/local/bin:${PATH}"
 
 ENV="PATH=${PATH} HOME=${SYNOPKG_PKGHOME} GITEA_WORK_DIR=${SHARE_PATH} GITEA_CUSTOM=${SHARE_PATH}/custom"
 

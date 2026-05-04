@@ -7,8 +7,22 @@ Supports the exact invocations spksrc uses:
 
 Output `-` writes PNG to stdout. Unknown flags are ignored.
 """
-import sys
-from PIL import Image, ImageFilter
+import os, sys
+
+# Bootstrap a local venv with Pillow if PIL not importable from system python.
+try:
+    from PIL import Image, ImageFilter
+except ImportError:
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    venv = os.path.join(repo, ".venv")
+    venv_py = os.path.join(venv, "bin", "python3")
+    if not os.path.exists(venv_py):
+        import subprocess, venv as _venv
+        _venv.create(venv, with_pip=True)
+        subprocess.check_call([venv_py, "-m", "pip", "install", "-q", "Pillow"])
+    if sys.executable != venv_py:
+        os.execv(venv_py, [venv_py, __file__, *sys.argv[1:]])
+    from PIL import Image, ImageFilter
 
 args = sys.argv[1:]
 if not args:
